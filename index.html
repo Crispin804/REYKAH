@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REYKAH - Studio Globe with Day & Night Cycle</title>
+  <style>
+    /* Reset and Deep Space Styling */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #010103;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      perspective: 1200px;
+      font-family: 'Times New Roman', Times, serif;
+    }
+
+    /* 2-Minute Master Environment Transition (Day & Night) */
+    .space-background {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      animation: skyCycle 120s linear infinite;
+    }
+
+    @keyframes skyCycle {
+      /* DAY PHASE (0s - 60s) */
+      0%, 45% {
+        background: 
+          radial-gradient(circle at 30% 40%, rgba(255, 220, 150, 0.25) 0%, transparent 60%),
+          radial-gradient(circle at 70% 60%, rgba(100, 160, 255, 0.2) 0%, transparent 70%),
+          linear-gradient(to top, #1a2a6c, #b21f1f, #fdbb2d);
+      }
+      /* TRANSITION TO NIGHT */
+      50%, 95% {
+        background: 
+          radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px),
+          radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 40px),
+          radial-gradient(rgba(16, 32, 115, 0.4), transparent 60%),
+          radial-gradient(rgba(235, 110, 20, 0.05), transparent 70%),
+          #020208;
+        background-size: 100% 100%, 350px 350px, 250px 250px, 100% 100%, 100% 100%;
+      }
+      /* BACK TO DAY */
+      100% {
+        background: 
+          radial-gradient(circle at 30% 40%, rgba(255, 220, 150, 0.25) 0%, transparent 60%),
+          radial-gradient(circle at 70% 60%, rgba(100, 160, 255, 0.2) 0%, transparent 70%),
+          linear-gradient(to top, #1a2a6c, #b21f1f, #fdbb2d);
+      }
+    }
+
+    /* Dramatic Backlighting/Aura responding to Day/Night environment */
+    .globe-aura {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      filter: blur(20px);
+      z-index: 2;
+      animation: auraCycle 120s linear infinite;
+    }
+
+    @keyframes auraCycle {
+      0%, 45% {
+        background: radial-gradient(circle, rgba(255,180,100,0.4) 0%, rgba(230,90,40,0.1) 50%, transparent 70%);
+        box-shadow: 0 0 100px rgba(255, 150, 50, 0.3);
+      }
+      50%, 95% {
+        background: radial-gradient(circle, rgba(100,160,255,0.35) 0%, rgba(50,100,200,0.08) 50%, transparent 70%);
+        box-shadow: 0 0 100px rgba(110, 170, 255, 0.25);
+      }
+      100% {
+        background: radial-gradient(circle, rgba(255,180,100,0.4) 0%, rgba(230,90,40,0.1) 50%, transparent 70%);
+        box-shadow: 0 0 100px rgba(255, 150, 50, 0.3);
+      }
+    }
+
+    /* Orbiting Track Container for Celestial Bodies */
+    .celestial-orbit {
+      position: absolute;
+      width: 1200px;
+      height: 500px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Sun Structure & Horizon Flight Path */
+    .sun {
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 30%, #ffdd6b 60%, #ff8800 100%);
+      box-shadow: 0 0 60px #ffaa00, 0 0 120px #ff5500;
+      animation: sunOrbit 120s linear infinite;
+    }
+
+    @keyframes sunOrbit {
+      /* Rises Left, Arcs High center over the Globe, Sets Right, Remains below horizon during night */
+      0%   { left: -100px; top: 400px; opacity: 0; }
+      5%   { opacity: 1; }
+      25%  { left: 560px; top: -50px; }
+      45%  { opacity: 1; }
+      50%  { left: 1220px; top: 400px; opacity: 0; }
+      100% { left: 1220px; top: 400px; opacity: 0; }
+    }
+
+    /* Moon Structure & Horizon Flight Path */
+    .moon {
+      position: absolute;
+      width: 65px;
+      height: 65px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #e0e4eb 20%, #8a93a0 70%, #404550 100%);
+      box-shadow: 0 0 25px rgba(224, 228, 235, 0.4), inset -10px -10px 20px rgba(0,0,0,0.8);
+      animation: moonOrbit 120s linear infinite;
+    }
+
+    @keyframes moonOrbit {
+      /* Stays hidden during the day, rises left at the 1-minute mark, sets right */
+      0%, 50% { left: -100px; top: 400px; opacity: 0; }
+      55%  { opacity: 1; }
+      75%  { left: 567px; top: -30px; }
+      95%  { opacity: 1; }
+      100% { left: 1220px; top: 400px; opacity: 0; }
+    }
+
+    /* Stage Container */
+    .stage {
+      position: relative;
+      width: 600px;
+      height: 600px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 3;
+    }
+
+    /* 3D Globe Wrapper */
+    .globe {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      animation: spinGlobe 30s linear infinite;
+    }
+
+    @keyframes spinGlobe {
+      0% { transform: rotateX(-8deg) rotateY(0deg); }
+      100% { transform: rotateX(-8deg) rotateY(-360deg); }
+    }
+
+    /* Grid Section Base Styling */
+    .grid-section {
+      position: absolute;
+      width: 112px;
+      height: 380px;
+      left: calc(50% - 56px);
+      top: calc(50% - 190px);
+      transform-style: preserve-3d;
+      backface-visibility: visible;
+      border: 1px solid rgba(255, 215, 0, 0.25);
+      box-sizing: border-box;
+      overflow: hidden;
+      box-shadow: inset 0 0 40px rgba(0,0,0,0.85);
+    }
+
+    /* Depth shading dynamically warming or cooling based on global cycle */
+    .grid-section::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: linear-gradient(90deg, rgba(0,0,0,0.75) 0%, transparent 25%, transparent 75%, rgba(0,0,0,0.75) 100%);
+      pointer-events: none;
+    }
+
+    /* Responsive image containers */
+    .grid-section img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.85) contrast(1.05);
+    }
+
+    /* 16 Segment Cylindrical Mapping */
+    .sec-1  { transform: rotateY(0deg) translateZ(280px); }
+    .sec-2  { transform: rotateY(22.5deg) translateZ(280px); }
+    .sec-3  { transform: rotateY(45deg) translateZ(280px); }
+    .sec-4  { transform: rotateY(67.5deg) translateZ(280px); }
+    .sec-5  { transform: rotateY(90deg) translateZ(280px); }
+    .sec-6  { transform: rotateY(112.5deg) translateZ(280px); }
+    .sec-7  { transform: rotateY(135deg) translateZ(280px); }
+    .sec-8  { transform: rotateY(157.5deg) translateZ(280px); }
+    .sec-9  { transform: rotateY(180deg) translateZ(280px); }
+    .sec-10 { transform: rotateY(202.5deg) translateZ(280px); }
+    .sec-11 { transform: rotateY(225deg) translateZ(280px); }
+    .sec-12 { transform: rotateY(247.5deg) translateZ(280px); }
+    .sec-13 { transform: rotateY(270deg) translateZ(280px); }
+    .sec-14 { transform: rotateY(292.5deg) translateZ(280px); }
+    .sec-15 { transform: rotateY(315deg) translateZ(280px); }
+    .sec-16 { transform: rotateY(337.5deg) translateZ(280px); }
+
+    /* Iconic Cinematic Studio Typography */
+    .brand-name {
+      position: absolute;
+      white-space: nowrap;
+      font-size: 6rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 16px;
+      z-index: 10;
+      pointer-events: none;
+      
+      /* Pure CSS Regal Gold Texture styling */
+      background: linear-gradient(
+        to bottom,
+        #fff7d6 0%,
+        #f7d070 25%,
+        #d19c19 50%,
+        #946b0a 75%,
+        #fce8a4 100%
+      );
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      
+      filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.95)) 
+              drop-shadow(6px 6px 15px rgba(0, 0, 0, 0.95));
+      
+      animation: bannerEntrance 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes bannerEntrance {
+      0% { transform: translateZ(350px) scale(0.92) translateX(-50px); }
+      100% { transform: translateZ(350px) scale(1.05) translateX(50px); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="space-background"></div>
+  <div class="globe-aura"></div>
+
+  <div class="celestial-orbit">
+    <div class="sun"></div>
+    <div class="moon"></div>
+  </div>
+
+  <div class="stage">
+    
+    <h1 class="brand-name">REY❤️KAH💫</h1>
+
+    <div class="globe">
+      <div class="grid-section sec-1"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.19 PM.jpeg" alt="Grid 1"></div>
+      <div class="grid-section sec-2"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM (1).jpeg" alt="Grid 2"></div>
+      <div class="grid-section sec-3"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM (2).jpeg" alt="Grid 3"></div>
+      <div class="grid-section sec-4"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM (3).jpeg" alt="Grid 4"></div>
+      <div class="grid-section sec-5"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM.jpeg" alt="Grid 5"></div>
+      <div class="grid-section sec-6"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.21 PM (1).jpeg" alt="Grid 6"></div>
+      <div class="grid-section sec-7"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.21 PM (2).jpeg" alt="Grid 7"></div>
+      <div class="grid-section sec-8"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.21 PM.jpeg" alt="Grid 8"></div>
+
+      <div class="grid-section sec-9"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.19 PM.jpeg" alt="Grid 1 Duplicate"></div>
+      <div class="grid-section sec-10"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM (1).jpeg" alt="Grid 2 Duplicate"></div>
+      <div class="grid-section sec-11"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM (2).jpeg" alt="Grid 3 Duplicate"></div>
+      <div class="grid-section sec-12"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM (3).jpeg" alt="Grid 4 Duplicate"></div>
+      <div class="grid-section sec-13"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM.jpeg" alt="Grid 5 Duplicate"></div>
+      <div class="grid-section sec-14"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.21 PM (1).jpeg" alt="Grid 6 Duplicate"></div>
+      <div class="grid-section sec-15"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.21 PM (2).jpeg" alt="Grid 7 Duplicate"></div>
+      <div class="grid-section sec-16"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.21 PM.jpeg" alt="Grid 8 Duplicate"></div>
+    </div>
+
+  </div>
+
+</body>
+</html>
