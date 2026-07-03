@@ -5,6 +5,54 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>REYKAH - Studio Globe with Day & Night Cycle</title>
   <style>
+    /* Global Scaling Variables for Desktop / Large Displays */
+    :root {
+      --stage-size: 600px;
+      --globe-height: 380px;
+      --globe-width: 112px;
+      --translate-z: 280px;
+      --font-size: 6rem;
+      --letter-spacing: 16px;
+      --text-z: 350px;
+      --orbit-width: 1200px;
+      --orbit-height: 500px;
+      --sun-size: 80px;
+      --moon-size: 65px;
+    }
+
+    /* Media Query: Optimized Scaling for Medium Devices (Tablets, iPads, Laptops < 1024px) */
+    @media (max-width: 1024px) {
+      :root {
+        --stage-size: 450px;
+        --globe-height: 280px;
+        --globe-width: 82px;
+        --translate-z: 205px;
+        --font-size: 4.2rem;
+        --letter-spacing: 10px;
+        --text-z: 260px;
+        --orbit-width: 100%;
+        --orbit-height: 380px;
+        --sun-size: 60px;
+        --moon-size: 50px;
+      }
+    }
+
+    /* Media Query: Mobile Safe-Fallback (< 600px) */
+    @media (max-width: 600px) {
+      :root {
+        --stage-size: 300px;
+        --globe-height: 200px;
+        --globe-width: 58px;
+        --translate-z: 145px;
+        --font-size: 2.5rem;
+        --letter-spacing: 6px;
+        --text-z: 190px;
+        --orbit-height: 260px;
+        --sun-size: 40px;
+        --moon-size: 32px;
+      }
+    }
+
     /* Reset and Deep Space Styling */
     html, body {
       margin: 0;
@@ -30,14 +78,12 @@
     }
 
     @keyframes skyCycle {
-      /* DAY PHASE (0s - 60s) */
       0%, 45% {
         background: 
           radial-gradient(circle at 30% 40%, rgba(255, 220, 150, 0.25) 0%, transparent 60%),
           radial-gradient(circle at 70% 60%, rgba(100, 160, 255, 0.2) 0%, transparent 70%),
           linear-gradient(to top, #1a2a6c, #b21f1f, #fdbb2d);
       }
-      /* TRANSITION TO NIGHT */
       50%, 95% {
         background: 
           radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px),
@@ -47,7 +93,6 @@
           #020208;
         background-size: 100% 100%, 350px 350px, 250px 250px, 100% 100%, 100% 100%;
       }
-      /* BACK TO DAY */
       100% {
         background: 
           radial-gradient(circle at 30% 40%, rgba(255, 220, 150, 0.25) 0%, transparent 60%),
@@ -56,15 +101,16 @@
       }
     }
 
-    /* Dramatic Backlighting/Aura responding to Day/Night environment */
+    /* Backlighting/Aura responding to Day/Night environment */
     .globe-aura {
       position: absolute;
-      width: 600px;
-      height: 600px;
+      width: var(--stage-size);
+      height: var(--stage-size);
       border-radius: 50%;
       filter: blur(20px);
       z-index: 2;
       animation: auraCycle 120s linear infinite;
+      transition: width 0.3s, height 0.3s;
     }
 
     @keyframes auraCycle {
@@ -85,62 +131,72 @@
     /* Orbiting Track Container for Celestial Bodies */
     .celestial-orbit {
       position: absolute;
-      width: 1200px;
-      height: 500px;
+      width: var(--orbit-width);
+      height: var(--orbit-height);
       z-index: 2;
       pointer-events: none;
+      transition: width 0.3s, height 0.3s;
     }
 
     /* Sun Structure & Horizon Flight Path */
     .sun {
       position: absolute;
-      width: 80px;
-      height: 80px;
+      width: var(--sun-size);
+      height: var(--sun-size);
       border-radius: 50%;
       background: radial-gradient(circle, #fff 30%, #ffdd6b 60%, #ff8800 100%);
       box-shadow: 0 0 60px #ffaa00, 0 0 120px #ff5500;
       animation: sunOrbit 120s linear infinite;
+      transition: width 0.3s, height 0.3s;
     }
 
     @keyframes sunOrbit {
-      /* Rises Left, Arcs High center over the Globe, Sets Right, Remains below horizon during night */
-      0%   { left: -100px; top: 400px; opacity: 0; }
+      0%   { left: -100px; top: 80%; opacity: 0; }
       5%   { opacity: 1; }
-      25%  { left: 560px; top: -50px; }
+      25%  { left: calc(50% - (var(--sun-size) / 2)); top: -10%; }
       45%  { opacity: 1; }
-      50%  { left: 1220px; top: 400px; opacity: 0; }
-      100% { left: 1220px; top: 400px; opacity: 0; }
+      50%  { left: 105%; top: 80%; opacity: 0; }
+      100% { left: 105%; top: 80%; opacity: 0; }
     }
 
     /* Moon Structure & Horizon Flight Path */
     .moon {
       position: absolute;
-      width: 65px;
-      height: 65px;
+      width: var(--moon-size);
+      height: var(--moon-size);
       border-radius: 50%;
       background: radial-gradient(circle, #e0e4eb 20%, #8a93a0 70%, #404550 100%);
       box-shadow: 0 0 25px rgba(224, 228, 235, 0.4), inset -10px -10px 20px rgba(0,0,0,0.8);
       animation: moonOrbit 120s linear infinite;
+      transition: width 0.3s, height 0.3s;
     }
 
     @keyframes moonOrbit {
-      /* Stays hidden during the day, rises left at the 1-minute mark, sets right */
-      0%, 50% { left: -100px; top: 400px; opacity: 0; }
+      0%, 50% { left: -100px; top: 80%; opacity: 0; }
       55%  { opacity: 1; }
-      75%  { left: 567px; top: -30px; }
+      75%  { left: calc(50% - (var(--moon-size) / 2)); top: -10%; }
       95%  { opacity: 1; }
-      100% { left: 1220px; top: 400px; opacity: 0; }
+      100% { left: 105%; top: 80%; opacity: 0; }
+    }
+
+    /* Content Stage Grouping Container */
+    .stage-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
     }
 
     /* Stage Container */
     .stage {
       position: relative;
-      width: 600px;
-      height: 600px;
+      width: var(--stage-size);
+      height: var(--stage-size);
       display: flex;
       justify-content: center;
       align-items: center;
-      z-index: 3;
+      transition: width 0.3s, height 0.3s;
     }
 
     /* 3D Globe Wrapper */
@@ -160,19 +216,19 @@
     /* Grid Section Base Styling */
     .grid-section {
       position: absolute;
-      width: 112px;
-      height: 380px;
-      left: calc(50% - 56px);
-      top: calc(50% - 190px);
+      width: var(--globe-width);
+      height: var(--globe-height);
+      left: calc(50% - (var(--globe-width) / 2));
+      top: calc(50% - (var(--globe-height) / 2));
       transform-style: preserve-3d;
       backface-visibility: visible;
       border: 1px solid rgba(255, 215, 0, 0.25);
       box-sizing: border-box;
       overflow: hidden;
       box-shadow: inset 0 0 40px rgba(0,0,0,0.85);
+      transition: width 0.3s, height 0.3s, left 0.3s, top 0.3s;
     }
 
-    /* Depth shading dynamically warming or cooling based on global cycle */
     .grid-section::after {
       content: '';
       position: absolute;
@@ -181,7 +237,6 @@
       pointer-events: none;
     }
 
-    /* Responsive image containers */
     .grid-section img {
       width: 100%;
       height: 100%;
@@ -189,36 +244,36 @@
       filter: brightness(0.85) contrast(1.05);
     }
 
-    /* 16 Segment Cylindrical Mapping */
-    .sec-1  { transform: rotateY(0deg) translateZ(280px); }
-    .sec-2  { transform: rotateY(22.5deg) translateZ(280px); }
-    .sec-3  { transform: rotateY(45deg) translateZ(280px); }
-    .sec-4  { transform: rotateY(67.5deg) translateZ(280px); }
-    .sec-5  { transform: rotateY(90deg) translateZ(280px); }
-    .sec-6  { transform: rotateY(112.5deg) translateZ(280px); }
-    .sec-7  { transform: rotateY(135deg) translateZ(280px); }
-    .sec-8  { transform: rotateY(157.5deg) translateZ(280px); }
-    .sec-9  { transform: rotateY(180deg) translateZ(280px); }
-    .sec-10 { transform: rotateY(202.5deg) translateZ(280px); }
-    .sec-11 { transform: rotateY(225deg) translateZ(280px); }
-    .sec-12 { transform: rotateY(247.5deg) translateZ(280px); }
-    .sec-13 { transform: rotateY(270deg) translateZ(280px); }
-    .sec-14 { transform: rotateY(292.5deg) translateZ(280px); }
-    .sec-15 { transform: rotateY(315deg) translateZ(280px); }
-    .sec-16 { transform: rotateY(337.5deg) translateZ(280px); }
+    /* Multi-Segment Transforms */
+    .sec-1  { transform: rotateY(0deg) translateZ(var(--translate-z)); }
+    .sec-2  { transform: rotateY(22.5deg) translateZ(var(--translate-z)); }
+    .sec-3  { transform: rotateY(45deg) translateZ(var(--translate-z)); }
+    .sec-4  { transform: rotateY(67.5deg) translateZ(var(--translate-z)); }
+    .sec-5  { transform: rotateY(90deg) translateZ(var(--translate-z)); }
+    .sec-6  { transform: rotateY(112.5deg) translateZ(var(--translate-z)); }
+    .sec-7  { transform: rotateY(135deg) translateZ(var(--translate-z)); }
+    .sec-8  { transform: rotateY(157.5deg) translateZ(var(--translate-z)); }
+    .sec-9  { transform: rotateY(180deg) translateZ(var(--translate-z)); }
+    .sec-10 { transform: rotateY(202.5deg) translateZ(var(--translate-z)); }
+    .sec-11 { transform: rotateY(225deg) translateZ(var(--translate-z)); }
+    .sec-12 { transform: rotateY(247.5deg) translateZ(var(--translate-z)); }
+    .sec-13 { transform: rotateY(270deg) translateZ(var(--translate-z)); }
+    .sec-14 { transform: rotateY(292.5deg) translateZ(var(--translate-z)); }
+    .sec-15 { transform: rotateY(315deg) translateZ(var(--translate-z)); }
+    .sec-16 { transform: rotateY(337.5deg) translateZ(var(--translate-z)); }
 
     /* Iconic Cinematic Studio Typography */
     .brand-name {
       position: absolute;
       white-space: nowrap;
-      font-size: 6rem;
+      font-size: var(--font-size);
       font-weight: bold;
       text-transform: uppercase;
-      letter-spacing: 16px;
+      letter-spacing: var(--letter-spacing);
       z-index: 10;
       pointer-events: none;
+      transition: font-size 0.3s, letter-spacing 0.3s;
       
-      /* Pure CSS Regal Gold Texture styling */
       background: linear-gradient(
         to bottom,
         #fff7d6 0%,
@@ -237,46 +292,278 @@
     }
 
     @keyframes bannerEntrance {
-      0% { transform: translateZ(350px) scale(0.92) translateX(-50px); }
-      100% { transform: translateZ(350px) scale(1.05) translateX(50px); }
+      0% { transform: translateZ(var(--text-z)) scale(0.92) translateX(-30px); }
+      100% { transform: translateZ(var(--text-z)) scale(1.05) translateX(30px); }
+    }
+
+    /* Side Portrait Clock Styling - Configured to Match Display Font Structure */
+    .portrait-clock {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Times New Roman', Times, serif;
+      font-weight: bold;
+      font-size: 3.5rem;
+      line-height: 1.1;
+      transition: left 1s ease-in-out, right 1s ease-in-out;
+      pointer-events: none;
+
+      background: linear-gradient(to bottom, #fff7d6 0%, #f7d070 50%, #946b0a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.95)) drop-shadow(3px 3px 8px rgba(0, 0, 0, 0.9));
+    }
+    .portrait-clock span { display: block; margin: 2px 0; }
+    .clock-left { left: 6%; right: auto; }
+    .clock-right { right: 6%; left: auto; }
+
+    /* Match Countdown Design with the Main Header Display Graphic Parameters */
+    .birthday-countdown-container {
+      margin-top: -15px;
+      text-align: center;
+      z-index: 25;
+      font-family: 'Times New Roman', Times, serif;
+      pointer-events: none;
+      padding: 10px 25px;
+      border-radius: 12px;
+      background: rgba(1, 1, 3, 0.4);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    .countdown-title {
+      font-size: 1.1rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 5px;
+      color: #fff7d6;
+      opacity: 0.85;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.9);
+    }
+
+    .countdown-board {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .countdown-segment {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .countdown-value {
+      font-size: 2.8rem;
+      font-weight: bold;
+      line-height: 1;
+      
+      background: linear-gradient(
+        to bottom,
+        #fff7d6 0%,
+        #f7d070 45%,
+        #d19c19 75%,
+        #946b0a 100%
+      );
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.9));
+    }
+
+    .countdown-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #fce8a4;
+      opacity: 0.75;
+      margin-top: 4px;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+    }
+
+    /* Greeting Presentation Style - Golden Shimmer */
+    .birthday-greeting {
+      font-size: 2.5rem;
+      font-weight: bold;
+      letter-spacing: 4px;
+      background: linear-gradient(to bottom, #fff7d6, #f7d070, #d19c19, #946b0a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(209,156,25,0.6));
+      animation: pulseGrow 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseGrow {
+      0% { transform: scale(0.96); opacity: 0.9; }
+      100% { transform: scale(1.04); opacity: 1; }
+    }
+
+    /* Clock/Widget adjustments for Tablets/Mobile viewports */
+    @media (max-width: 1024px) {
+      .portrait-clock { font-size: 2.5rem; }
+      .countdown-value { font-size: 2.2rem; }
+      .birthday-greeting { font-size: 1.8rem; }
+    }
+    @media (max-width: 600px) {
+      .portrait-clock { font-size: 1.8rem; }
+      .countdown-board { gap: 14px; }
+      .countdown-value { font-size: 1.6rem; }
+      .countdown-title { font-size: 0.85rem; letter-spacing: 3px; }
+      .birthday-greeting { font-size: 1.3rem; }
     }
   </style>
 </head>
 <body>
 
-  <div class="space-background"></div>
-  <div class="globe-aura"></div>
-
-  <div class="celestial-orbit">
-    <div class="sun"></div>
-    <div class="moon"></div>
+  <!-- Dynamic Side Portrait Clock Frame -->
+  <div id="liveClock" class="portrait-clock clock-left">
+    <span id="hours">00</span>
+    <span id="minutes">00</span>
+    <span id="seconds">00</span>
   </div>
 
-  <div class="stage">
+  <div class="space-background" id="sky"></div>
+  <div class="globe-aura" id="aura"></div>
+
+  <div class="celestial-orbit">
+    <div class="sun" id="sun"></div>
+    <div class="moon" id="moon"></div>
+  </div>
+
+  <!-- Primary Centered Group Wrapper -->
+  <div class="stage-wrapper">
     
-    <h1 class="brand-name">REY❤️KAH💫</h1>
+    <!-- Rotating Globe Stage Elements -->
+    <div class="stage">
+      <h1 class="brand-name">REY❤️KAH💫</h1>
+      <div class="globe">
+        <div class="grid-section sec-1"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.19 PM.jpeg" alt="Grid 1"></div>
+        <div class="grid-section sec-2"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM (1).jpeg" alt="Grid 2"></div>
+        <div class="grid-section sec-3"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM (2).jpeg" alt="Grid 3"></div>
+        <div class="grid-section sec-4"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM (3).jpeg" alt="Grid 4"></div>
+        <div class="grid-section sec-5"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM.jpeg" alt="Grid 5"></div>
+        <div class="grid-section sec-6"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.21 PM (1).jpeg" alt="Grid 6"></div>
+        <div class="grid-section sec-7"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.21 PM (2).jpeg" alt="Grid 7"></div>
+        <div class="grid-section sec-8"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.21 PM.jpeg" alt="Grid 8"></div>
 
-    <div class="globe">
-      <div class="grid-section sec-1"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.19 PM.jpeg" alt="Grid 1"></div>
-      <div class="grid-section sec-2"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM (1).jpeg" alt="Grid 2"></div>
-      <div class="grid-section sec-3"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM (2).jpeg" alt="Grid 3"></div>
-      <div class="grid-section sec-4"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM (3).jpeg" alt="Grid 4"></div>
-      <div class="grid-section sec-5"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM.jpeg" alt="Grid 5"></div>
-      <div class="grid-section sec-6"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.21 PM (1).jpeg" alt="Grid 6"></div>
-      <div class="grid-section sec-7"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.21 PM (2).jpeg" alt="Grid 7"></div>
-      <div class="grid-section sec-8"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.21 PM.jpeg" alt="Grid 8"></div>
+        <div class="grid-section sec-9"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.19 PM.jpeg" alt="Grid 1 Duplicate"></div>
+        <div class="grid-section sec-10"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM (1).jpeg" alt="Grid 2 Duplicate"></div>
+        <div class="grid-section sec-11"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM (2).jpeg" alt="Grid 3 Duplicate"></div>
+        <div class="grid-section sec-12"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM (3).jpeg" alt="Grid 4 Duplicate"></div>
+        <div class="grid-section sec-13"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM.jpeg" alt="Grid 5 Duplicate"></div>
+        <div class="grid-section sec-14"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.21 PM (1).jpeg" alt="Grid 6 Duplicate"></div>
+        <div class="grid-section sec-15"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.21 PM (2).jpeg" alt="Grid 7 Duplicate"></div>
+        <div class="grid-section sec-16"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.21 PM.jpeg" alt="Grid 8 Duplicate"></div>
+      </div>
+    </div>
 
-      <div class="grid-section sec-9"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.19 PM.jpeg" alt="Grid 1 Duplicate"></div>
-      <div class="grid-section sec-10"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM (1).jpeg" alt="Grid 2 Duplicate"></div>
-      <div class="grid-section sec-11"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM (2).jpeg" alt="Grid 3 Duplicate"></div>
-      <div class="grid-section sec-12"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM (3).jpeg" alt="Grid 4 Duplicate"></div>
-      <div class="grid-section sec-13"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.20 PM.jpeg" alt="Grid 5 Duplicate"></div>
-      <div class="grid-section sec-14"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.21 PM (1).jpeg" alt="Grid 6 Duplicate"></div>
-      <div class="grid-section sec-15"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.21 PM (2).jpeg" alt="Grid 7 Duplicate"></div>
-      <div class="grid-section sec-16"><img src="assets/images/WhatsApp Image 2026-07-03 at 5.15.21 PM.jpeg" alt="Grid 8 Duplicate"></div>
+    <!-- Countdown Display Module Located Below Photos -->
+    <div class="birthday-countdown-container" id="countdownContainer">
+      <div class="countdown-title" id="countdownLabel">Countdown to her Birthday</div>
+      <div class="countdown-board" id="countdownBoard">
+        <div class="countdown-segment">
+          <span class="countdown-value" id="val-days">00</span>
+          <span class="countdown-label">Days</span>
+        </div>
+        <div class="countdown-segment">
+          <span class="countdown-value" id="val-hours">00</span>
+          <span class="countdown-label">Hours</span>
+        </div>
+        <div class="countdown-segment">
+          <span class="countdown-value" id="val-minutes">00</span>
+          <span class="countdown-label">Mins</span>
+        </div>
+        <div class="countdown-segment">
+          <span class="countdown-value" id="val-seconds">00</span>
+          <span class="countdown-label">Secs</span>
+        </div>
+      </div>
     </div>
 
   </div>
 
+  <script>
+    function updateClockAndCountdown() {
+      const now = new Date();
+      
+      // 1. Update side-portrait clocks
+      document.getElementById('hours').innerText = String(now.getHours()).padStart(2, '0');
+      document.getElementById('minutes').innerText = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('seconds').innerText = String(now.getSeconds()).padStart(2, '0');
+
+      const clockElement = document.getElementById('liveClock');
+      const isOddMinute = now.getMinutes() % 2 !== 0;
+
+      if (isOddMinute) {
+        clockElement.classList.remove('clock-left');
+        clockElement.classList.add('clock-right');
+      } else {
+        clockElement.classList.remove('clock-right');
+        clockElement.classList.add('clock-left');
+      }
+
+      // 2. Target Birthday Core Logic: July 25th
+      const currentYear = now.getFullYear();
+      let targetBirthday = new Date(`July 25, ${currentYear} 00:00:00`);
+      
+      if (now > targetBirthday && now.getDate() !== 25) {
+        targetBirthday = new Date(`July 25, ${currentYear + 1} 00:00:00`);
+      }
+
+      const discrepancy = targetBirthday - now;
+
+      // Celebration check for July 25th
+      if (now.getMonth() === 6 && now.getDate() === 25) {
+        document.getElementById('countdownLabel').style.display = 'none';
+        document.getElementById('countdownBoard').innerHTML = `<div class="birthday-greeting">HAPPY BIRTHDAY REY! 🎂✨</div>`;
+        return;
+      }
+
+      // Calculate parameters remaining
+      const days = Math.floor(discrepancy / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((discrepancy % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((discrepancy % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((discrepancy % (1000 * 60)) / 1000);
+
+      // Render metrics
+      document.getElementById('val-days').innerText = String(days).padStart(2, '0');
+      document.getElementById('val-hours').innerText = String(hours).padStart(2, '0');
+      document.getElementById('val-minutes').innerText = String(minutes).padStart(2, '0');
+      document.getElementById('val-seconds').innerText = String(seconds).padStart(2, '0');
+    }
+
+    function synchronizeTimeline() {
+      const now = new Date();
+      const currentSeconds = now.getSeconds();
+      const currentMilliseconds = now.getMilliseconds();
+      const globalTimeOffset = currentSeconds + (currentMilliseconds / 1000);
+      
+      const segmentsToOffset = [
+        document.getElementById('sky'),
+        document.getElementById('aura'),
+        document.getElementById('sun'),
+        document.getElementById('moon')
+      ];
+
+      segmentsToOffset.forEach(element => {
+        if (element) {
+          element.style.animationDelay = `-${globalTimeOffset}s`;
+        }
+      });
+    }
+
+    // System Initialization
+    window.addEventListener('DOMContentLoaded', () => {
+      synchronizeTimeline();
+      updateClockAndCountdown();
+      setInterval(updateClockAndCountdown, 1000);
+    });
+  </script>
 </body>
 </html>
